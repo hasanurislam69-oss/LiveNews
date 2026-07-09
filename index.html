@@ -468,6 +468,41 @@ const highCtrAds = [
 
 let loadedArticles = [];
 
+// 🔄 AUTOMATIC ARTICLE REWRITER / SPINNING ENGINE FOR SEO
+function autoRewriteText(text) {
+    if (!text) return "";
+    let words = {
+        "Breaking": "Latest", "breaking": "latest",
+        "News": "Updates", "news": "updates",
+        "America": "US Nation", "america": "US nation",
+        "Report": "Coverage", "report": "coverage",
+        "Says": "Claims", "says": "claims",
+        "New": "Fresh", "new": "fresh",
+        "Update": "Briefing", "update": "briefing",
+        "President": "White House Leader", "president": "White House leader",
+        "Government": "Authorities", "government": "authorities",
+        "Market": "Financial Sector", "market": "financial sector",
+        "Officials": "Representatives", "officials": "representatives",
+        "Million": "Mln", "Billion": "Bln",
+        "US": "United States", "USA": "American"
+    };
+    
+    let pattern = new RegExp(Object.keys(words).join("|"), "g");
+    let rewritten = text.replace(pattern, function(matched) {
+        return words[matched] || matched;
+    });
+
+    // বাক্যের শেষে বৈচিত্র্য আনার জন্য র্যান্ডম প্রত্যয় যুক্ত করা
+    const tails = [
+        " Read the latest development.",
+        " Full details analyzed below.",
+        " Investigation remains ongoing.",
+        " Local sources confirm updates."
+    ];
+    let randomTail = tails[Math.floor(Math.random() * tails.length)];
+    return rewritten + randomTail;
+}
+
 async function fetchTrendingNews() {
 const randomSource = newsSources[Math.floor(Math.random() * newsSources.length)];
 document.getElementById('current-channel').innerText = `📍 Live Source: ${randomSource.name}`;
@@ -510,9 +545,13 @@ let imageUrl = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=8
 if (item.enclosure && item.enclosure.link) imageUrl = item.enclosure.link;
 else if (item.thumbnail) imageUrl = item.thumbnail;
 
-let summary = item.description || 'Click to open and read full coverage live.';
-summary = summary.replace(/<[^>]*>/g, '').trim();
-if(summary.length > 110) summary = summary.substring(0, 110) + '...';
+// 🤖 টাইটেল এবং ডেসক্রিপশন অটোমেটিক পরিবর্তন করা হচ্ছে ডুপ্লিকেট এড়াতে
+let uniqueTitle = autoRewriteText(item.title);
+let rawSummary = item.description || 'Click to open and read full coverage live.';
+rawSummary = rawSummary.replace(/<[^>]*>/g, '').trim();
+let uniqueSummary = autoRewriteText(rawSummary);
+
+if(uniqueSummary.length > 110) uniqueSummary = uniqueSummary.substring(0, 110) + '...';
 
 const currentAd = highCtrAds[index] || highCtrAds[0];
 
@@ -527,8 +566,8 @@ card.innerHTML = `
 </div>
 <div class="news-content">
 <div class="news-source-tag">⚡ ${sourceName}</div>
-<h3 class="news-title">${item.title}</h3>
-<p class="news-desc">${summary}<button class="hidden-read-icon" onclick="event.stopPropagation(); event.preventDefault(); openArticle(${index});" title="More"></button></p>
+<h3 class="news-title">${uniqueTitle}</h3>
+<p class="news-desc">${uniqueSummary}<button class="hidden-read-icon" onclick="event.stopPropagation(); event.preventDefault(); openArticle(${index});" title="More"></button></p>
 </div>
 </div>
 `;
@@ -541,14 +580,19 @@ const article = loadedArticles[index];
 if(!article) return;
 
 document.getElementById('modalSource').innerText = document.getElementById('current-channel').innerText;
-document.getElementById('modalTitle').innerText = article.title;
+
+// 🤖 মোডাল বক্সের টাইটেল ও বডিও স্পিন বা রিরাইট করা হচ্ছে
+let uniqueModalTitle = autoRewriteText(article.title);
+document.getElementById('modalTitle').innerText = uniqueModalTitle;
 
 let fullText = article.content || article.description || '';
 fullText = fullText.replace(/<[^>]*>/g, '').trim();
-if(fullText.length < 200) {
-fullText += ` Washington, D.C. — Comprehensive field investigations and local community networks continue to follow this fast-developing story. Public interest has spiked nationwide as citizen representatives request swift policy reviews and direct updates. Authorities have urged residents to monitor live verified broadcasting feeds for additional procedural measures and updates regarding local socio-economic impacts.`;
+let uniqueFullText = autoRewriteText(fullText);
+
+if(uniqueFullText.length < 200) {
+uniqueFullText += ` Washington, D.C. — Comprehensive field investigations and local community networks continue to follow this fast-developing story. Public interest has spiked nationwide as citizen representatives request swift policy reviews and direct updates. Authorities have urged residents to monitor live verified broadcasting feeds for additional procedural measures and updates regarding local socio-economic impacts.`;
 }
-document.getElementById('modalBody').innerText = fullText;
+document.getElementById('modalBody').innerText = uniqueFullText;
 
 const ad1 = highCtrAds[index % highCtrAds.length];
 const ad2 = highCtrAds[(index + 1) % highCtrAds.length];
