@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USA NewsPulse - Live Premium Breaking Updates</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+body {
+background-color: #f7fafc;
+color: #1a202c;
+}
+
+header {
+background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+color: white;
+padding: 30px 20px;
+text-align: center;
+border-bottom: 4px solid #e21d3c;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+header h1 {
+font-size: 2.8rem;
+font-weight: 800;
+margin-bottom: 8px;
+}
+header p {
+color: #94a3b8;
+font-size: 1.1rem;
+}
+.live-badge {
+background-color: #e21d3c;
+color: white;
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 0.85rem;
+font-weight: bold;
+display: inline-block;
+margin-bottom: 12px;
+animation: blink 1.5s infinite;
+}
+@keyframes blink {
+0% { opacity: 1; }
+50% { opacity: 0.5; }
+100% { opacity: 1; }
+}
+
+.ad-placeholder-horizontal {
+background: #f1f5f9;
+border: 2px dashed #cbd5e1;
+padding: 10px;
+text-align: center;
+margin: 20px auto;
+max-width: 1200px;
+min-height: 90px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 6px;
+}
+.ad-placeholder-sidebar {
+background: #f1f5f9;
+border: 2px dashed #cbd5e1;
+padding: 15px;
+text-align: center;
+margin: 15px 0;
+min-height: 250px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 6px;
+}
+
+.container {
+max-width: 1250px;
+margin: 0 auto;
+padding: 0 20px 40px 20px;
+display: grid;
+grid-template-columns: 3fr 1fr;
+gap: 30px;
+}
+@media (max-width: 991px) {
+.container { grid-template-columns: 1fr; }
+}
+
+.source-indicator {
+background: white;
+padding: 18px 25px;
+border-radius: 12px;
+margin-bottom: 10px;
+border-left: 6px solid #3b82f6;
+font-weight: 600;
+box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+display: flex;
+justify-content: space-between;
+align-items: center;
+grid-column: 1 / -1;
+}
+.refresh-btn {
+background: #3b82f6;
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 8px;
+cursor: pointer;
+font-weight: bold;
+}
+
+.news-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+gap: 30px;
+}
+
+.news-card {
+background: white;
+border-radius: 12px;
+overflow: hidden;
+box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+border: 1px solid #f1f5f9;
+position: relative;
+}
+.news-card:hover {
+transform: translateY(-6px);
+}
+
+.card-ad-overlay-link {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 5;
+cursor: pointer;
+}
+
+.news-image-wrapper {
+position: relative;
+width: 100%;
+height: 200px;
+}
+.news-image {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+.news-content {
+padding: 24px;
+flex-grow: 1;
+}
+.news-source-tag {
+font-size: 0.75rem;
+text-transform: uppercase;
+color: #e21d3c;
+font-weight: 700;
+margin-bottom: 12px;
+}
+.news-title {
+font-size: 1.25rem;
+font-weight: 700;
+margin-bottom: 12px;
+line-height: 1.4;
+color: #0f172a;
+}
+.news-desc {
+font-size: 0.95rem;
+color: #475569;
+margin-bottom: 10px;
+line-height: 1.6;
+}
+
+.hidden-read-icon {
+display: inline-block;
+width: 8px;
+height: 8px;
+background: #cbd5e1;
+border-radius: 50%;
+cursor: pointer;
+position: relative;
+z-index: 10;
+margin-left: 5px;
+border: none;
+}
+.hidden-read-icon:hover {
+background: #94a3b8;
+}
+
+/* PREMIUM FULL NEWS MODAL LAYOUT */
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(15, 23, 42, 0.8);
+display: none;
+justify-content: center;
+align-items: center;
+z-index: 9999;
+padding: 20px;
+}
+.modal-box {
+background: white;
+width: 100%;
+max-width: 750px;
+max-height: 85vh;
+border-radius: 16px;
+overflow-y: auto;
+padding: 30px;
+position: relative;
+box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+.close-modal {
+position: absolute;
+top: 15px;
+right: 20px;
+font-size: 2rem;
+background: none;
+border: none;
+color: #64748b;
+cursor: pointer;
+}
+.modal-title {
+font-size: 1.6rem;
+font-weight: 800;
+color: #0f172a;
+margin-bottom: 15px;
+line-height: 1.3;
+}
+.modal-full-text {
+font-size: 1.05rem;
+line-height: 1.7;
+color: #334155;
+margin: 20px 0;
+}
+
+.modal-smart-link {
+display: flex;
+align-items: center;
+background: #fffbeb;
+border: 2px solid #fef08a;
+padding: 15px;
+margin: 15px 0;
+border-radius: 10px;
+text-decoration: none;
+color: #1e293b;
+font-weight: 700;
+font-size: 1rem;
+transition: all 0.2s ease;
+}
+.modal-smart-link:hover {
+background: #fef08a;
+}
+.ad-badge-text {
+background: #e21d3c;
+color: white;
+padding: 3px 8px;
+font-size: 0.75rem;
+border-radius: 4px;
+margin-right: 12px;
+font-weight: 800;
+}
+
+.sidebar {
+background: white;
+padding: 24px;
+border-radius: 12px;
+box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+height: fit-content;
+border: 1px solid #f1f5f9;
+}
+.sidebar h3 {
+margin-bottom: 20px;
+border-bottom: 3px solid #0f172a;
+padding-bottom: 8px;
+font-size: 1.25rem;
+}
+
+#loading {
+grid-column: 1 / -1;
+text-align: center;
+font-size: 1.4rem;
+margin: 60px 0;
+color: #64748b;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="live-badge">🔴 LIVE NEWS PULSE</div>
+<h1>USA TRENDING NEWS CENTRAL</h1>
+<p>Real-Time Auto-Streaming Media Hub</p>
+</header>
+
+<!-- 🌐 AD SLOT 1: TOP BANNER -->
+<div class="ad-placeholder-horizontal">
+<p style="color: #94a3b8; font-size: 0.85rem;"><script>
+atOptions = {
+'key' : '9e0cef741bc9cce884d211bd1e4fb903',
+'format' : 'iframe',
+'height' : 50,
+'width' : 320,
+'params' : {}
+};
+</script>
+<script src="https://recallscarce.com/9e0cef741bc9cce884d211bd1e4fb903/invoke.js"></script>
+</p>
+</div>
+
+<div class="container">
+<div class="source-indicator">
+<span id="current-channel">Connecting to US Satellite Desk...</span>
+<button class="refresh-btn" onclick="location.reload()">🔄 Switch Network</button>
+</div>
+
+<div id="loading">Tuning into premium American live feed...</div>
+
+<!-- Main News Stream Box -->
+<div class="news-grid" id="news-container"></div>
+
+<!-- Sidebar Area for Banner Ads -->
+<div class="sidebar">
+<h3>Sponsored Feed</h3>
+
+<!-- 🌐 AD SLOT 2: SIDEBAR AD 1 -->
+<div class="ad-placeholder-sidebar">
+<p style="color: #94a3b8; font-size: 0.85rem;"><script async="async" data-cfasync="false" src="https://recallscarce.com/18bb9be03567007fc45c73a4777ec5b9/invoke.js"></script>
+<div id="container-18bb9be03567007fc45c73a4777ec5b9"></div>
+</p>
+</div>
+
+<!-- 🌐 AD SLOT 3: SIDEBAR AD 2 -->
+<div class="ad-placeholder-sidebar" style="margin-top: 30px;">
+<p style="color: #94a3b8; font-size: 0.85rem;"><script src="https://recallscarce.com/e2/5b/a6/e25ba6ea9b00c37df897207a1171a40e.js"></script>
+</p>
+</div>
+</div>
+</div>
+
+<!-- 🌐 AD SLOT 4: BOTTOM BANNER -->
+<div class="ad-placeholder-horizontal">
+<p style="color: #94a3b8; font-size: 0.85rem;"><script>
+atOptions = {
+'key' : '9e0cef741bc9cce884d211bd1e4fb903',
+'format' : 'iframe',
+'height' : 50,
+'width' : 320,
+'params' : {}
+};
+</script>
+<script src="https://recallscarce.com/9e0cef741bc9cce884d211bd1e4fb903/invoke.js"></script>
+</p>
+</div>
+
+<!-- 🔴 FULL NEWS POP-UP MODAL BOX -->
+<div class="modal-overlay" id="newsModal">
+<div class="modal-box">
+<button class="close-modal" onclick="closeArticle()">&times;</button>
+<div class="modal-source" id="modalSource" style="color: #e21d3c; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 10px;"></div>
+<h2 class="modal-title" id="modalTitle"></h2>
+
+<!-- 🔥 MODAL SMART LINK 1 -->
+<a href="YOUR_SMART_LINK_1" target="_blank" class="modal-smart-link" id="adTop">
+<span class="ad-badge-text">TRENDING</span>
+<span id="adTopText">🔥 Loading Special Premium Offers for US Citizens...</span>
+</a>
+
+<div class="modal-full-text" id="modalBody"></div>
+
+<!-- 🔥 MODAL SMART LINK 2 -->
+<a href="YOUR_SMART_LINK_2" target="_blank" class="modal-smart-link" id="adBottom">
+<span class="ad-badge-text">EXCLUSIVE</span>
+<span id="adBottomText">💰 Check Offers: Get Instant Financial Relief Package Details Here</span>
+</a>
+</div>
+</div>
+
+<script>
+// 🎯 ২০টি হাই-ট্রাফিট ইউএসএ ট্রেন্ডিং নিউজ চ্যানেল ফিড
+const newsSources = [
+{ name: "CNN News - Top Stories", url: "http://rss.cnn.com/rss/cnn_topstories.rss" },
+{ name: "BBC News - US & Canada", url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml" },
+{ name: "The New York Times - US", url: "https://rss.nytimes.com/services/xml/rss/nyt/US.xml" },
+{ name: "Fox News - Latest Channel", url: "https://moxie.foxnews.com/feed/video/latest.xml" },
+{ name: "Wall Street Journal (WSJ)", url: "https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml" },
+{ name: "ABC News - US Headlines", url: "https://abcnews.go.com/abcnews/usheadlines" },
+{ name: "NBC News - Top Stories", url: "https://feeds.nbcnews.com/msnbc/public/news" },
+{ name: "CBS News - Latest USA", url: "https://www.cbsnews.com/latest/rss/main" },
+{ name: "Politico - US Politics", url: "https://rss.politico.com/politics-news.xml" },
+{ name: "Time Magazine - US News", url: "https://time.com/feed/" },
+{ name: "The Washington Post", url: "https://feeds.washingtonpost.com/rss/national" },
+{ name: "USA Today - Top Stories", url: "https://rssfeeds.usatoday.com/usatoday-NewsTopStories" },
+{ name: "CNBC - US Business", url: "https://search.cnbc.com/rs/search/view.xml?partnerId=2000&keywords=United+States" },
+{ name: "NPR News - National", url: "https://feeds.npr.org/1001/rss.xml" },
+{ name: "Reuters - US National News", url: "https://www.reutersagency.com/feed/?best-topics=political-news&post_type=best" },
+{ name: "The Hill - US Politics", url: "https://thehill.com/feed/" },
+{ name: "Bloomberg - US Markets", url: "https://www.bloomberg.com/politics/feeds/site.xml" },
+{ name: "Los Angeles Times", url: "https://www.latimes.com/local/rss2.0.xml" },
+{ name: "New York Post - News", url: "https://nypost.com/news/feed/" },
+{ name: "Vox Media - US & World", url: "https://www.vox.com/rss/index.xml" }
+];
+
+// 🎯 ১০টি আলাদা স্মার্ট লিংক বসানোর রেডিমেড অ্যারে
+const highCtrAds = [
+{ link: "https://recallscarce.com/eqzpitvy?key=7f556b657e8a868e08a20cc956c80c00", text: "🔥 Remote Work Alert: High-Paying Work From Home Jobs Open Nationwide" },
+{ link: "https://recallscarce.com/wdmzfxwq?key=9695ae7dba237278c83c71166bbb9d75", text: "📺 LIVE FEED: Stream Full HD Breaking News Coverage & Video Updates Here" },
+{ link: "https://recallscarce.com/g2k8byenn?key=358497e2ca36bf9c1a0e804ea43a06bd", text: "💰 Federal Relief: Click to Verify Eligibility for New Government Grants" },
+{ link: "https://recallscarce.com/uhs44msu?key=bbec3f4b35464f6d0fb9ca0eced7dd23", text: "🚗 Auto Savings: Compare and Save Hundreds on Monthly Car Insurance" },
+{ link: "https://recallscarce.com/hfsa8k2au?key=6fc4dd1b99f6a271ccc19218442c76f4", text: "🎁 Shopping Reward: Claim and Redeem Your Free Walmart Gift Voucher Now" },
+{ link: "https://recallscarce.com/hkp6xapz?key=756056c1d7c263238dc7ffbac1b9863c", text: "⚡ Hot Topic: View Full Exclusive Hidden Investigation Details Online" },
+{ link: "YOUR_SMART_LINK_7https://recallscarce.com/ftt88xdis?key=7aaa34a87fbfa97014f006765f4fcd74", text: "🎓 Fast Degree: Best Accredited Online Programs for Working Adults" },
+{ link: "https://recallscarce.com/t4jzciu5b?key=2e62ff5d43471b1a1d8c251977168f7b", text: "🚨 Special Update: Read the Full Unedited Interactive News Article" },
+{ link: "https://recallscarce.com/rs51bc2g9?key=b7a89408ed05af655a9c3d1b5c0ea6fa", text: "💵 Financial Cut: Instantly Reduce Your Daily Electricity & Utility Bills" },
+{ link: "https://recallscarce.com/xty8tkp4m?key=007f45c018c7b63b821f13ba806a23d8", text: "👀 Viral Clips: Watch the Top 10 Trending Social Media Videos Today" }
+];
+
+let loadedArticles = [];
+
+async function fetchTrendingNews() {
+const randomSource = newsSources[Math.floor(Math.random() * newsSources.length)];
+document.getElementById('current-channel').innerText = `📍 Live Source: ${randomSource.name}`;
+
+const primaryApi = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(randomSource.url)}`;
+const backupApi = `https://api.allorigins.win/get?url=${encodeURIComponent(primaryApi)}`;
+
+try {
+let response = await fetch(primaryApi);
+let data = await response.json();
+if (data.status === 'ok' && data.items.length > 0) {
+renderNews(data.items, randomSource.name);
+return;
+}
+throw new Error("Primary failed");
+} catch (error) {
+try {
+let response = await fetch(backupApi);
+let backupData = await response.json();
+let data = JSON.parse(backupData.contents);
+if (data.status === 'ok' && data.items.length > 0) {
+renderNews(data.items, randomSource.name);
+} else {
+handleError();
+}
+} catch (backupError) {
+handleError();
+}
+}
+}
+
+function renderNews(items, sourceName) {
+document.getElementById('loading').style.display = 'none';
+const container = document.getElementById('news-container');
+container.innerHTML = '';
+loadedArticles = items.slice(0, 10);
+
+loadedArticles.forEach((item, index) => {
+let imageUrl = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=600&auto=format&fit=crop';
+if (item.enclosure && item.enclosure.link) imageUrl = item.enclosure.link;
+else if (item.thumbnail) imageUrl = item.thumbnail;
+
+let summary = item.description || 'Click to open and read full coverage live.';
+summary = summary.replace(/<[^>]*>/g, '').trim();
+if(summary.length > 110) summary = summary.substring(0, 110) + '...';
+
+const currentAd = highCtrAds[index] || highCtrAds[0];
+
+const card = document.createElement('div');
+card.className = 'news-card';
+
+card.innerHTML = `
+<a href="${currentAd.link}" target="_blank" class="card-ad-overlay-link"></a>
+<div>
+<div class="news-image-wrapper">
+<img class="news-image" src="${imageUrl}" alt="News Image">
+</div>
+<div class="news-content">
+<div class="news-source-tag">⚡ ${sourceName}</div>
+<h3 class="news-title">${item.title}</h3>
+<p class="news-desc">${summary}<button class="hidden-read-icon" onclick="event.stopPropagation(); event.preventDefault(); openArticle(${index});" title="More"></button></p>
+</div>
+</div>
+`;
+container.appendChild(card);
+});
+}
+
+function openArticle(index) {
+const article = loadedArticles[index];
+if(!article) return;
+
+document.getElementById('modalSource').innerText = document.getElementById('current-channel').innerText;
+document.getElementById('modalTitle').innerText = article.title;
+
+let fullText = article.content || article.description || '';
+fullText = fullText.replace(/<[^>]*>/g, '').trim();
+if(fullText.length < 200) {
+fullText += ` Washington, D.C. — Comprehensive field investigations and local community networks continue to follow this fast-developing story. Public interest has spiked nationwide as citizen representatives request swift policy reviews and direct updates. Authorities have urged residents to monitor live verified broadcasting feeds for additional procedural measures and updates regarding local socio-economic impacts.`;
+}
+document.getElementById('modalBody').innerText = fullText;
+
+const ad1 = highCtrAds[index % highCtrAds.length];
+const ad2 = highCtrAds[(index + 1) % highCtrAds.length];
+
+document.getElementById('adTop').href = ad1.link;
+document.getElementById('adTopText').innerText = ad1.text;
+
+document.getElementById('adBottom').href = ad2.link;
+document.getElementById('adBottomText').innerText = ad2.text;
+
+document.getElementById('newsModal').style.display = 'flex';
+}
+
+function closeArticle() {
+document.getElementById('newsModal').style.display = 'none';
+}
+
+function handleError() {
+document.getElementById('loading').innerText = "Rerouting satellite feed...";
+setTimeout(() => location.reload(), 1000);
+}
+
+fetchTrendingNews();
+</script>
+</body>
+</html>
